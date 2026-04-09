@@ -1,23 +1,3 @@
-"""
-Tarea 3: Análisis de Asociatividad y Precedencia
-=================================================
-Uso: python Tarea3.py
-
-Implementa cuatro versiones de gramáticas aritméticas para demostrar
-cómo la estructura de las reglas altera el resultado de una operación:
-
-  1. Asociatividad por la izquierda  →  expr: expr "-" num
-  2. Asociatividad por la derecha   →  expr: num "-" expr
-  3. Precedencia matemática correcta →  * antes que +
-  4. Precedencia invertida           →  + antes que *
-
-Para cada versión se muestra el AST generado visualmente en consola.
-"""
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Nodos del AST (compartidos por todos los parsers)
-# ─────────────────────────────────────────────────────────────────────────────
-
 class Num:
     def __init__(self, valor):
         self.valor = valor
@@ -32,10 +12,6 @@ class BinOp:
     def __repr__(self):
         return f"({self.izq} {self.op} {self.der})"
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Utilidades de visualización
-# ─────────────────────────────────────────────────────────────────────────────
 
 def imprimir_ast(nodo, prefijo="", es_ultimo=True):
     """Imprime el AST como árbol de directorio."""
@@ -75,9 +51,6 @@ def mostrar_caso(titulo: str, descripcion: str, cadena: str, arbol, resultado: f
     print("═" * ancho)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Tokenizador simple
-# ─────────────────────────────────────────────────────────────────────────────
 
 import re
 
@@ -86,19 +59,6 @@ _PATRON = re.compile(r"\s*(\d+|\+|-|\*|/)\s*")
 def tokenizar(cadena: str) -> list[str]:
     return _PATRON.findall(cadena) + ["$"]   # $ = EOF
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# ─────────────────────────────────────────────────────────────────────────────
-# GRAMÁTICA 1 — Asociatividad por la IZQUIERDA
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# Regla (recursiva a la izquierda, simulada con iteración):
-#   expr → expr "-" num   |  num
-#
-# La recursividad a la izquierda construye el árbol acumulando
-# el operando izquierdo, lo que produce agrupación (a-b)-c.
-#
-# 10 - 5 - 2  →  (10 - 5) - 2  = 3
 
 def parsear_asoc_izquierda(cadena: str):
     """
@@ -128,14 +88,6 @@ def parsear_asoc_izquierda(cadena: str):
     return nodo
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# GRAMÁTICA 2 — Asociatividad por la DERECHA
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# Regla (recursiva a la derecha):
-#   expr → num "-" expr   |  num
-#
-# 10 - 5 - 2  →  10 - (5 - 2)  = 7
 
 def parsear_asoc_derecha(cadena: str):
     """
@@ -166,15 +118,7 @@ def parsear_asoc_derecha(cadena: str):
     return expr()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# GRAMÁTICA 3 — Precedencia MATEMÁTICA CORRECTA (* antes que +)
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# expr   → term   ('+' term)*       (nivel de +, menor precedencia)
-# term   → factor ('*' factor)*     (nivel de *, mayor precedencia)
-# factor → NUM
-#
-# 2 + 3 * 4  →  2 + (3 * 4) = 14
+
 
 def parsear_precedencia_correcta(cadena: str):
     tokens = tokenizar(cadena)
@@ -207,19 +151,6 @@ def parsear_precedencia_correcta(cadena: str):
 
     return expr()
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# GRAMÁTICA 4 — Precedencia INVERTIDA (+ antes que *)
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# Aquí la suma está en el nivel más profundo (mayor precedencia)
-# y la multiplicación en el nivel externo (menor precedencia).
-#
-# mult_expr → sum_expr ('*' sum_expr)*    (nivel externo: *)
-# sum_expr  → factor   ('+' factor)*     (nivel interno: +)
-# factor    → NUM
-#
-# 2 + 3 * 4  →  (2 + 3) * 4 = 20
 
 def parsear_precedencia_invertida(cadena: str):
     tokens = tokenizar(cadena)
@@ -255,9 +186,6 @@ def parsear_precedencia_invertida(cadena: str):
     return mult_expr()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Punto de entrada — ejecutar los cuatro casos
-# ─────────────────────────────────────────────────────────────────────────────
 
 def main():
     print()
