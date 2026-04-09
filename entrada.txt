@@ -1,0 +1,13 @@
+expresion : termino ((SUMA | RESTA) termino)*
+termino   : factor ((MUL | DIV) factor)*
+factor    : NUM | LPAREN expresion RPAREN
+
+SUMA   : "+"
+RESTA  : "-"
+MUL    : "*"
+DIV    : "/"
+LPAREN : "("
+RPAREN : ")"
+NUM    : /\d+(\.\d+)?/
+---
+2 + 3 * (4 - 1)
