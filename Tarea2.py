@@ -1,64 +1,15 @@
-"""
-Tarea 2: Comparación de Algoritmos — CYK (O(n³)) vs. Lineal (O(n))
-====================================================================
-Uso: python Tarea2.py
-
-Este script:
-  1. Implementa el algoritmo CYK sobre una gramática en Forma Normal de Chomsky (CNF).
-  2. Implementa un parser LALR/lineal manual para la misma gramática.
-  3. Mide el tiempo de ambos con cadenas de distintas longitudes.
-  4. Genera una gráfica comparativa con matplotlib.
-
-Gramática aritmética en CNF utilizada
-──────────────────────────────────────
-La gramática original:
-    E → E + T | T
-    T → T * F | F
-    F → ( E ) | num
-
-Se convierte a CNF (solo producciones A→BC o A→a):
-
-    E  → E A1 | T
-    A1 → PT T         (representa "+ T"; introducimos A1 = + T)
-    T  → T A2 | F
-    A2 → MT F         (representa "* F")
-    F  → num
-
-Para el CYK puro usamos la versión simplificada sobre cadenas de tokens
-binarios (solo dígitos y operadores), sin paréntesis, para mantener
-la gramática exactamente en CNF. La cadena de prueba es:
-    num + num * num + num * num ...  (longitud n = número de tokens)
-
-CNF utilizada en CYK:
-    E  → E PlusT          PlusT → plus T
-    E  → T
-    T  → T TimesF         TimesF → times F
-    T  → F
-    F  → num
-"""
-
 import time
 import random
 import matplotlib
-matplotlib.use("Agg")          # backend sin GUI para guardar a archivo
+matplotlib.use("Agg")         
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 1. Gramática en CNF — definición de producciones
-# ─────────────────────────────────────────────────────────────────────────────
-
-# Terminales (tokens posibles)
 TERMINAL_NUM  = "num"
 TERMINAL_PLUS = "+"
 TERMINAL_TIMES = "*"
 
-# Producciones CNF representadas como:
-#   No-terminal → [No-terminal, No-terminal]   (regla binaria)
-#   No-terminal → terminal                      (regla unitaria a terminal)
-#
-# Usamos strings como símbolos.
 
 PRODUCCIONES_BINARIAS = {
     # E  → E  PlusT
@@ -74,8 +25,7 @@ PRODUCCIONES_BINARIAS = {
     ("plus", "T"): "PlusT",
 }
 
-# Para CYK necesitamos una estructura de consulta inversa:
-#   dado par de no-terminales (B, C), ¿qué no-terminal A → B C existe?
+
 REGLAS_BINARIAS: list[tuple[str, str, str]] = [
     # (A,  B,       C      )
     ("E",      "E",      "PlusT" ),
@@ -100,9 +50,6 @@ REGLAS_TERMINALES: dict[str, str] = {
 SIMBOLO_INICIO = "E"
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 2. Generador de cadenas de prueba
-# ─────────────────────────────────────────────────────────────────────────────
 
 def generar_cadena(n_nums: int) -> list[str]:
     """
@@ -118,9 +65,6 @@ def generar_cadena(n_nums: int) -> list[str]:
     return tokens
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 3. Algoritmo CYK — O(n³)
-# ─────────────────────────────────────────────────────────────────────────────
 
 def cyk(tokens: list[str]) -> bool:
     """
@@ -170,14 +114,6 @@ def cyk(tokens: list[str]) -> bool:
     return SIMBOLO_INICIO in tabla[0][n - 1]
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 4. Parser lineal O(n) — Descenso recursivo
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# Para la misma gramática (sin paréntesis en las cadenas de prueba):
-#   E → T ('+' T | '*' T)*     ← simplificación sin paréntesis
-#
-# El parser solo necesita una pasada lineal sobre los tokens.
 
 class ParserLineal:
     def __init__(self, tokens: list[str]):
@@ -224,9 +160,6 @@ def parsear_lineal(tokens: list[str]) -> bool:
     return ParserLineal(tokens).parsear()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 5. Medición de rendimiento
-# ─────────────────────────────────────────────────────────────────────────────
 
 def medir_tiempos(
     tamanios: list[int],
@@ -268,9 +201,6 @@ def medir_tiempos(
     return tiempos_cyk, tiempos_lineal
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 6. Generación de gráfica con matplotlib
-# ─────────────────────────────────────────────────────────────────────────────
 
 def generar_grafica(
     tamanios:      list[int],
@@ -334,9 +264,6 @@ def generar_grafica(
     print(f"\n📊 Gráfica guardada en: {ruta_salida}")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 7. Punto de entrada
-# ─────────────────────────────────────────────────────────────────────────────
 
 def main():
     print("=" * 66)
@@ -357,8 +284,6 @@ def main():
         ok = "✅" if r_cyk == esperado and r_lineal == esperado else "❌"
         print(f"  {ok}  '{desc}'  →  CYK={r_cyk}  Lineal={r_lineal}  (esperado={esperado})")
 
-    # Tamaños de prueba: número de operandos (n)
-    # Los tokens totales son 2n-1
     tamanios = [2, 5, 10, 20, 35, 50, 75, 100, 130, 160, 200]
 
     print(f"\n⏱  Midiendo tiempos (promedio de 5 repeticiones por tamaño):\n")
