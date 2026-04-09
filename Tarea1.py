@@ -1,25 +1,5 @@
-"""
-Tarea 1: Analizador Sintáctico y Árbol de Sintaxis Abstracta (AST)
-==================================================================
-Uso: python Tarea1.py entrada.txt
-
-Formato del archivo de entrada (entrada.txt):
-----------------------------------------------
-expresion : termino ((SUMA | RESTA) termino)*
-termino   : factor ((MUL | DIV) factor)*
-factor    : NUM | LPAREN expresion RPAREN
----
-2 + 3 * (4 - 1)
-
-La línea "---" separa la gramática de la cadena a evaluar.
-"""
-
 import sys
 import re
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 1. Lectura del archivo de entrada
-# ─────────────────────────────────────────────────────────────────────────────
 
 def leer_entrada(ruta: str) -> tuple[str, str]:
     """Lee el archivo y devuelve (sección_gramática, cadena_a_evaluar)."""
@@ -35,10 +15,6 @@ def leer_entrada(ruta: str) -> tuple[str, str]:
     cadena_entrada    = partes[1].strip()
     return seccion_gramatica, cadena_entrada
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 2. Tokenizador manual (lexer)
-# ─────────────────────────────────────────────────────────────────────────────
 
 TOKEN_PATRON = re.compile(
     r"\s*(?:"
@@ -69,10 +45,6 @@ def tokenizar(cadena: str) -> list[tuple[str, str]]:
     return tokens
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 3. Nodos del AST
-# ─────────────────────────────────────────────────────────────────────────────
-
 class NodoNum:
     def __init__(self, valor):
         self.valor = valor
@@ -90,14 +62,6 @@ class NodoBinario:
         return f"({self.izq} {self.operador} {self.der})"
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 4. Parser descendente recursivo (LL)
-# ─────────────────────────────────────────────────────────────────────────────
-#
-# Gramática implementada (jerarquía estándar):
-#   expresion → termino (('+' | '-') termino)*
-#   termino   → factor  (('*' | '/') factor)*
-#   factor    → NUM | '(' expresion ')'
 
 class Parser:
     def __init__(self, tokens: list[tuple[str, str]]):
@@ -156,9 +120,6 @@ class Parser:
         return arbol
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 5. Visualización del AST en consola
-# ─────────────────────────────────────────────────────────────────────────────
 
 def imprimir_ast(nodo, prefijo: str = "", es_ultimo: bool = True):
     """
@@ -200,9 +161,6 @@ def evaluar_ast(nodo) -> float:
             return izq / der
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# 6. Punto de entrada principal
-# ─────────────────────────────────────────────────────────────────────────────
 
 def main():
     if len(sys.argv) < 2:
